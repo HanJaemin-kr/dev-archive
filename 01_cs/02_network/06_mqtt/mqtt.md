@@ -409,9 +409,9 @@ client = mqtt.Client(client_id="monitor-server", clean_session=False)
 
 ---
 
-## 실제 모니터링 시스템 연계
+## 모니터링 시스템 연계 (구성 예시)
 
-> 실제 운영 중인 설비 예지보전 시스템 기준. 내부 서버 구조에 MQTT가 어떻게 들어가는지.
+> 일반적인 설비 예지보전 시스템 구성 예시. 서버 구조 안에 MQTT가 어떻게 들어가는지.
 
 ### 전체 데이터 흐름
 
@@ -462,7 +462,7 @@ pdm/#                        → 전 공장 데이터
 
 ---
 
-### QoS 선택 기준 (실제 적용)
+### QoS 선택 기준 (적용 예시)
 
 | 데이터 | QoS | 이유 |
 |--------|-----|------|
@@ -473,7 +473,7 @@ pdm/#                        → 전 공장 데이터
 
 ---
 
-### Python Collector 실제 구현 패턴
+### Python Collector 구현 패턴
 
 ```python
 import asyncio

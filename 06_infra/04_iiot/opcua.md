@@ -291,7 +291,7 @@ async def run_server():
     server.set_server_name("PDM OPC UA Server")
 
     # Namespace 등록
-    ns = await server.register_namespace("urn:pdm:ulsan")
+    ns = await server.register_namespace("urn:pdm:site1")
 
     # 주소 공간 구성
     objects = server.get_objects_node()

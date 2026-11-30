@@ -25,7 +25,7 @@ related: []
 │      물리 자산 (Physical) │                    │       디지털 트윈 (AAS)               │
 ├─────────────────────────┤                    ├──────────────────────────────────────┤
 │  🔩 펌프 실물              │                    │  AssetAdministrationShell            │
-│     - 제조사: KSB          │                    │  id: urn:pdm:ulsan:pump:pump_01:aas  │
+│     - 제조사: KSB          │                    │  id: urn:pdm:site1:pump:pump_01:aas  │
 │     - 시리얼: SN-2024-0042 │                    ├──────────────────────────────────────┤
 │     - 설치위치: 라인1       │  ◄──────────────►  │  Submodel: Nameplate (명판)           │
 │                           │   디지털 연결        │  Submodel: TechnicalData (기술규격)   │
@@ -53,10 +53,10 @@ related: []
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                   AAS (Asset Administration Shell)                       │
-│           id: urn:pdm:ulsan:pump:pump_01:aas                            │
+│           id: urn:pdm:site1:pump:pump_01:aas                            │
 ├─────────────────────────────────────────────────────────────────────────┤
 │  Asset Information                                                       │
-│    assetId  : "urn:pdm:ulsan:pump:pump_01"                              │
+│    assetId  : "urn:pdm:site1:pump:pump_01"                              │
 │    assetKind: Instance  (실제 설비)  │  Type  (설비 모델·종류)           │
 └────────────────────────┬────────────────────────────────────────────────┘
                          │
@@ -194,13 +194,13 @@ import json
 
 # 자산 정의
 asset_info = aas_types.AssetInformation(
-    global_asset_id="urn:pdm:ulsan:pump:pump_01",
+    global_asset_id="urn:pdm:site1:pump:pump_01",
     asset_kind=aas_types.AssetKind.Instance,
 )
 
 # Nameplate Submodel
 nameplate = aas_types.Submodel(
-    id="urn:pdm:ulsan:pump:pump_01:nameplate",
+    id="urn:pdm:site1:pump:pump_01:nameplate",
     id_short="Nameplate",
     submodel_elements=[
         aas_types.Property(
@@ -223,7 +223,7 @@ nameplate = aas_types.Submodel(
 
 # OperationalData Submodel (실시간 데이터)
 operational = aas_types.Submodel(
-    id="urn:pdm:ulsan:pump:pump_01:operational",
+    id="urn:pdm:site1:pump:pump_01:operational",
     id_short="OperationalData",
     submodel_elements=[
         aas_types.Property(
@@ -246,7 +246,7 @@ operational = aas_types.Submodel(
 
 # AAS 조립
 pump_aas = aas_types.AssetAdministrationShell(
-    id="urn:pdm:ulsan:pump:pump_01:aas",
+    id="urn:pdm:site1:pump:pump_01:aas",
     id_short="Pump01",
     asset_information=asset_info,
     submodels=[
@@ -271,7 +271,7 @@ AAS_SERVER = "http://aas-server:8080"
 
 async def update_aas_operational(device_id: str, rms: float, temp: float):
     """MQTT 메시지 수신 후 AAS OperationalData 동기화"""
-    base = f"{AAS_SERVER}/shells/urn:pdm:ulsan:pump:{device_id}:aas"
+    base = f"{AAS_SERVER}/shells/urn:pdm:site1:pump:{device_id}:aas"
     base += "/submodels/OperationalData/submodel-elements"
 
     async with httpx.AsyncClient() as client:
@@ -294,13 +294,13 @@ REGISTRY = "http://aas-registry:8082"
 
 async def register_aas(device_id: str):
     descriptor = {
-        "id": f"urn:pdm:ulsan:pump:{device_id}:aas",
+        "id": f"urn:pdm:site1:pump:{device_id}:aas",
         "assetInformation": {
-            "globalAssetId": f"urn:pdm:ulsan:pump:{device_id}"
+            "globalAssetId": f"urn:pdm:site1:pump:{device_id}"
         },
         "endpoints": [{
             "protocolInformation": {
-                "href": f"http://aas-server:8080/shells/urn:pdm:ulsan:pump:{device_id}:aas"
+                "href": f"http://aas-server:8080/shells/urn:pdm:site1:pump:{device_id}:aas"
             },
             "interface": "AAS-3.0"
         }]
