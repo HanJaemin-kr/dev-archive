@@ -24,5 +24,6 @@ generated: true
 | [[08_llm/05_inference/local-llm-server/03_ollama-rag-pipeline|로컬 LLM 서버 구축기 3편 — RAG 파이프라인 구현]] | RAG(Retrieval-Augmented Generation) — LLM이 모르는 정보를 외부 문서에서 찾아서 답변하게 하는… |
 | [[08_llm/05_inference/local-llm-server/04_ollama-agent|로컬 LLM 서버 구축기 4편 — 에이전트(Agent) 구현]] | 지금까지 만든 RAG는 이렇습니다. |
 | [[08_llm/05_inference/local-llm-server/05_ollama-harness-engineering|로컬 LLM 서버 구축기 5편 — Harness Engineering & Defensive Engineering]] | 에이전트는 본질적으로 예측 불가능합니다. |
+| [[08_llm/05_inference/local-llm-server/ollama-kv-cache-quantization-head-dim|Ollama KV 캐시 양자화(q8_0)와 head_dim 호환성]] | KV 캐시: 트랜스포머가 이미 처리한 토큰의 Key/Value 벡터를 저장해 두는 메모리. 크기 ≈ 2 × 레이어 수 × 컨텍… |
 
 <!-- AUTO:END -->
