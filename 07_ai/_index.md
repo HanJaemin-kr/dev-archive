@@ -10,7 +10,7 @@ generated: true
 
 ## 하위 폴더
 
-- [[07_ai/01_evaluation/_index|evaluation]] · 2개 노트
+- [[07_ai/01_evaluation/_index|evaluation]] · 4개 노트
 - [[07_ai/02_machine-learning/_index|machine-learning]] · 2개 노트
 - [[07_ai/03_deep-learning/_index|deep-learning]] · 1개 노트
 - [[07_ai/04_reinforcement-learning/_index|reinforcement-learning]] · 0개 노트
