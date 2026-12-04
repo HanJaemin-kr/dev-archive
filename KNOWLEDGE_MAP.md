@@ -11,8 +11,8 @@
 | 03_coding | 알고리즘 & 코딩테스트 | 74 | [[03_coding/_index|03_coding]] |
 | 04_database | DB — RDBMS·Redis·InfluxDB·Vector·NoSQL | 12 | [[04_database/_index|04_database]] |
 | 05_web | 웹 — 브라우저·REST API·인증·성능 | 4 | [[05_web/_index|05_web]] |
-| 06_infra | 인프라 — 게이트웨이·CI/CD·메시징·IIoT | 8 | [[06_infra/_index|06_infra]] |
-| 07_ai | AI/ML — 평가·머신러닝·딥러닝·강화학습·생성형 | 10 | [[07_ai/_index|07_ai]] |
+| 06_infra | 인프라 — 게이트웨이·CI/CD·메시징·IIoT | 9 | [[06_infra/_index|06_infra]] |
+| 07_ai | AI/ML — 평가·머신러닝·딥러닝·강화학습·생성형 | 11 | [[07_ai/_index|07_ai]] |
 | 08_llm | LLM — 기초·프롬프트·RAG·파인튜닝·추론·에이전트·평가 | 18 | [[08_llm/_index|08_llm]] |
 | 09_pdm | 설비 예지보전 스터디 — 신호·아키텍처·이상감지·알림 | 17 | [[09_pdm/_index|09_pdm]] |
 | 10_good | 잘 쓴 기술 글·엔지니어링 사례 스크랩 | 1 | [[10_good/_index|10_good]] |
