@@ -14,5 +14,6 @@ generated: true
 | 노트 | 요약 |
 |------|------|
 | [[05_web/04_performance/performance-metrics|성능 지표]] | 초당 처리 트랜잭션 수 |
+| [[05_web/04_performance/spa-deploy-chunk-404|SPA 배포 후 흰 화면 — 지워진 청크와 폴백·캐시·폴링]] | 스터디 목적으로 정리. React + Vite 같은 SPA를 정적 서버(nginx 등) 뒤에 두고 자주 배포할 때 생기는 문제… |
 
 <!-- AUTO:END -->
