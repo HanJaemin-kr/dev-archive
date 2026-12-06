@@ -11,7 +11,7 @@ generated: true
 ## 하위 폴더
 
 - [[08_llm/01_fundamentals/_index|fundamentals]] · 0개 노트
-- [[08_llm/02_prompt-engineering/_index|prompt-engineering]] · 0개 노트
+- [[08_llm/02_prompt-engineering/_index|prompt-engineering]] · 1개 노트
 - [[08_llm/03_rag/_index|rag]] · 1개 노트
 - [[08_llm/04_fine-tuning/_index|fine-tuning]] · 0개 노트
 - [[08_llm/05_inference/_index|inference]] · 12개 노트
