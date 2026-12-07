@@ -15,7 +15,7 @@ generated: true
 - [[08_llm/03_rag/_index|rag]] · 1개 노트
 - [[08_llm/04_fine-tuning/_index|fine-tuning]] · 0개 노트
 - [[08_llm/05_inference/_index|inference]] · 12개 노트
-- [[08_llm/06_agents/_index|agents]] · 4개 노트
+- [[08_llm/06_agents/_index|agents]] · 5개 노트
 - [[08_llm/07_evaluation/_index|evaluation]] · 4개 노트
 
 <!-- AUTO:END -->
