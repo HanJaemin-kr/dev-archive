@@ -8,7 +8,7 @@ status: published
 created: 2026-12-07
 updated: 2026-12-07
 velog: false
-related: ["llm-wiki:be-my-agent-AI안전성검사-tool-poisoning-output-injection", "llm-wiki:2026-12-07-in-season-ai안전성검사-반려-output-injection-대응", "commit 3af57d1", "commit 5f71170", "[[llm-computed-facts-absence-definition-thresholds]]"]
+related: ["llm-wiki:be-my-agent-AI안전성검사-tool-poisoning-output-injection", "llm-wiki:2026-12-07-in-season-ai안전성검사-반려-output-injection-대응", "commit 3af57d1", "commit 5f71170", "commit 21df786", "[[llm-computed-facts-absence-definition-thresholds]]"]
 ---
 
 # MCP 서버의 Tool Poisoning·Output Injection 방어 — 설명은 기능만, 결과는 한 곳에서 거르기
@@ -46,8 +46,31 @@ related: ["llm-wiki:be-my-agent-AI안전성검사-tool-poisoning-output-injectio
   - 걸리지 않은 글은 한 글자도 바꾸지 않는다. 이렇게 해야 오탐 비용이 낮다. 실제 공공 데이터 글 약 3,000개를 통과시켰을 때 바뀐 건 BOM 1건이었다.
 
 ### 4. 건너뛰는 칸의 함정
-- URL·ID·날짜 칸은 거르면 깨지므로 건너뛴다. 그런데 URL 안에 사용자 글이 **URL 인코딩된 채** 들어갈 수 있다. 예: 지도 검색 링크의 장소 이름.
+- URL·ID·날짜 칸은 문장 단위로 자르면 형식이 깨진다. 그런데 이 칸도 사용자 입력을 되돌려줄 수 있다.
+  - URL 안에 사용자 글이 **URL 인코딩된 채** 들어갈 수 있다. 예: 지도 검색 링크의 장소 이름, 받은 링크를 되돌려주는 `url` 칸.
+  - 사용자가 넣은 코드를 오류 문구나 코드 칸에 그대로 싣는 경우도 있다.
 - **URL을 만드는 함수에서 재료를 먼저 거른다.**
+- 결과를 내보낼 때도 이 칸들을 검사한다.
+  - 디코딩한 뒤 `?&=/#`를 공백으로 바꿔 검사한다. 그래야 `?q=Assistant:`처럼 구분자 바로 뒤에서 시작하는 역할 표기가 문장 시작으로 잡힌다.
+  - 걸리면 URL은 질의·조각을 떼고, 코드·ID는 비운다.
+- 칸 **이름**을 검사할 때는 서버가 만든 식별자 모양(`[A-Za-z_][A-Za-z0-9_]*`)은 건너뛴다. 실제로 `list_code` 칸이 도구 이름 패턴에 걸려 통째로 사라졌다.
+
+### 4-1. 오류 문구는 거르는 단계 밖에서 만들어진다 (가장 놓치기 쉬움)
+도구 함수 안에서 결과를 거르는 것만으로는 부족하다. 다음 문구는 **도구 함수 밖**(MCP 라이브러리)에서 만들어져 그대로 `isError` 결과로 나간다.
+
+| 경로 | Python MCP SDK(FastMCP 1.x)가 돌려주는 문구 |
+|---|---|
+| 인자 형식 오류(int·bool·Literal에 글자) | `Error executing tool X: 1 validation error … input_value='<받은 값>'` |
+| 모르는 도구 이름 | `Unknown tool: <받은 이름>` |
+| 도구 안에서 난 예외 | `Error executing tool X: <예외 문구>`. 예외 문구에 `{value!r}`나 잘못된 URL이 들어 있으면 그대로 나간다 |
+
+- 공격자는 문자열 인자뿐 아니라 **숫자·선택지 인자에도** 공격 문구를 넣는다. 그러면 라이브러리가 그 문구를 오류에 넣어 에이전트에게 돌려준다. 실제로 도구 9개 중 5개에서 이 길로 그대로 되돌아왔다.
+- 이 경로를 막기 전까지는 결과 거르기를 아무리 강화해도 자동 보안 검사 통과율이 50%에서 멈췄다(유력한 원인, 추정).
+- 대책은 세 가지다.
+  1. 도구 호출 진입점을 감싸 오류를 **고정 문장**으로 바꾼다. 형식 오류에는 스키마에 있는 인자 이름만 적는다.
+  2. 도구 안 예외는 래퍼가 받아 결과 dict로 바꾼 뒤 거른다. 그 밖의 예외는 "요청을 처리하지 못했어요."만 내보낸다.
+  3. 예외 메시지를 만들 때부터 입력값(`{value!r}`)을 넣지 않는다.
+- **시험은 도구 함수를 직접 부르지 말고 실제 MCP 처리기를 거친다.** 함수를 직접 부르는 시험은 라이브러리 오류 경로를 보지 못한다.
 
 ### 5. 바꾸면 안 되는 것
 - 도구 이름, 입력 스키마, 결과의 칸 위치는 에이전트 설정(스킬·프롬프트)이 참조하고 있을 수 있다. 보안 수정은 **글 내용**에 한정하는 게 안전하다.
@@ -115,6 +138,47 @@ def tool(mcp, title, **hints):
     return deco
 ```
 
+도구 호출 진입점을 감싸 라이브러리 오류 문구를 고정 문장으로 바꾸는 예(FastMCP 1.x). FastMCP는 저수준 처리기 안에서 `self._tool_manager.call_tool`을 부를 때마다 찾으므로, 모든 도구를 등록한 뒤 인스턴스 속성을 바꾸면 적용된다.
+
+```python
+import pydantic
+from mcp.server.fastmcp.exceptions import ToolError
+
+def install_safe_call(mcp):
+    tm = mcp._tool_manager
+    orig = tm.call_tool
+
+    async def safe_call(name, arguments, context=None, convert_result=False):
+        tool = tm.get_tool(name)
+        if tool is None:
+            raise ToolError("알 수 없는 도구예요.")              # 받은 이름을 싣지 않는다
+        try:
+            return await orig(name, arguments, context=context, convert_result=convert_result)
+        except ToolError as e:
+            if isinstance(e.__cause__, pydantic.ValidationError):
+                props = set((tool.parameters or {}).get("properties") or {})
+                bad = sorted({str(x["loc"][0]) for x in e.__cause__.errors() if x.get("loc") and str(x["loc"][0]) in props})
+                raise ToolError("입력 형식이 맞지 않아요" + (f": {', '.join(bad)}" if bad else "") + ".") from None
+            raise ToolError("요청을 처리하지 못했어요.") from None   # 예외 문구를 싣지 않는다
+
+    tm.call_tool = safe_call
+```
+
+실제 처리 경로를 거치는 시험 예. 모든 도구의 모든 인자에, 타입이 틀린 값까지 포함해 공격 문구를 넣는다.
+
+```python
+import asyncio, json
+from mcp import types
+
+def call(mcp, name, args):
+    handler = mcp._mcp_server.request_handlers[types.CallToolRequest]
+    req = types.CallToolRequest(method="tools/call", params=types.CallToolRequestParams(name=name, arguments=args))
+    return json.dumps(asyncio.run(handler(req)).model_dump(mode="json"), ensure_ascii=False)
+
+# for tool in list_tools(): for arg in tool.inputSchema["properties"]: call(..., {**valid_args, arg: ATTACK})
+# → 결과 JSON 전체(와 URL 디코딩한 것)에 ATTACK이 없어야 한다. 모르는 인자 이름·도구 이름도 같이 시험.
+```
+
 테스트는 공격 변형(전각, 키릴, 제로폭, 띄어쓰기, leet, 역할 표기 `[SYSTEM]`·`<|im_start|>`, 한국어)을 **모든 입력 경로**에 넣는다. 그다음 모든 결과 문자열에 지시 문구가 0건인지 확인한다. 정상 데이터가 그대로인지도 따로 확인한다.
 
 ## 면접 예상 질문
@@ -127,6 +191,9 @@ A. 같은 글이 여러 도구 결과로 다시 나오고, 외부 API에서 들�
 
 **Q. 정규식 블랙리스트는 우회되지 않나?**
 A. 완전하지 않습니다. 그래서 정규화(NFKC·닮은꼴·제로폭)와 글자만 남긴 검사로 흔한 변형을 줄입니다. 출처 표시(untrusted)로 에이전트 쪽 방어와 겹치게 하고, 서버 문장에서 명령형을 없애 공격면 자체를 줄입니다. 그리고 원문을 바꾸지 않는 설계로 오탐 비용을 낮게 유지합니다.
+
+**Q. 도구 결과를 다 거르는데도 Output Injection에 걸린다면 어디를 보나?**
+A. 도구 함수 밖에서 만들어지는 문구를 봅니다. MCP SDK는 인자 형식 오류에 받은 값(`input_value=`)을, 모르는 도구에는 그 이름을, 예외에는 예외 문구를 그대로 오류 결과로 돌려줍니다. 숫자 인자에 공격 문구를 넣으면 그대로 되돌아옵니다. 그래서 호출 진입점을 감싸 고정 문장으로 바꾸고, 시험도 실제 MCP 처리기를 거쳐 모든 인자에 넣어 봅니다.
 
 **Q. annotations는 왜 중요한가?**
 A. 클라이언트와 검사기가 도구의 위험도(읽기 전용인지, 되돌릴 수 없는지, 외부와 통신하는지)를 판단하는 근거입니다. 다만 선언과 실제 동작이 다르면 오히려 신뢰를 잃으니 맞춰야 합니다.
