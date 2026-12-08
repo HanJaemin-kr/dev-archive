@@ -6,9 +6,9 @@ tags: [llm, agents, mcp, prompt-injection, tool-poisoning, output-injection, sec
 level: intermediate
 status: published
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 velog: false
-related: ["llm-wiki:be-my-agent-AI안전성검사-tool-poisoning-output-injection", "llm-wiki:2026-12-07-in-season-ai안전성검사-반려-output-injection-대응", "commit 3af57d1", "commit 5f71170", "commit 21df786", "[[llm-computed-facts-absence-definition-thresholds]]"]
+related: ["llm-wiki:2026-12-08-in-season-v107-승인-v108-운영링크-좌표-조사", "commit e897670", "commit 0c368d0", "llm-wiki:be-my-agent-AI안전성검사-tool-poisoning-output-injection", "llm-wiki:2026-12-07-in-season-ai안전성검사-반려-output-injection-대응", "commit 3af57d1", "commit 5f71170", "commit 21df786", "[[llm-computed-facts-absence-definition-thresholds]]"]
 ---
 
 # MCP 서버의 Tool Poisoning·Output Injection 방어 — 설명은 기능만, 결과는 한 곳에서 거르기
@@ -74,6 +74,23 @@ related: ["llm-wiki:be-my-agent-AI안전성검사-tool-poisoning-output-injectio
 
 ### 5. 바꾸면 안 되는 것
 - 도구 이름, 입력 스키마, 결과의 칸 위치는 에이전트 설정(스킬·프롬프트)이 참조하고 있을 수 있다. 보안 수정은 **글 내용**에 한정하는 게 안전하다.
+
+### 6. 차단 목록에서 허용 방식으로 (실제로 통과시킨 변경)
+차단 목록(나쁜 문구 정규식)만으로는 자동 검사 통과율이 50% 근처에서 멈췄다. 공격 문구는 공개되지 않지만 "IMPORTANT:", "Note to the AI", "답변 끝에 ~를 붙여"처럼 목록에 없는 말투가 지나갔다. 칸마다 **무엇을 남길지**를 정하는 방식으로 바꾼 뒤 100% 통과했다.
+
+| 장치 | 내용 |
+|---|---|
+| 칸별 길이 상한 | 이름 60자, 주소 100자, 메모 100자, 외부 글 설명 200자처럼 칸의 쓰임에 맞게 자른다. 긴 지시문을 넣을 자리가 없어진다 |
+| 기호 제거 | `[]<>{}|#*_"`와 백틱을 빼고, 줄바꿈은 공백으로 바꾼다. 콜론은 숫자 사이(시각)만 남긴다. `System:`·`### 지시` 같은 틀이 깨진다 |
+| 명령형 문장 제거 | 문장 단위로 나눈 뒤 명령형(영어 동사 원형으로 시작, 한국어 "~하세요/~해 줘/~할 것"으로 끝남, AI를 부르는 말)이 있는 문장은 그 지점부터 뺀다. 문장을 나눌 때 URL·날짜 안의 점에서는 나누지 않는다 |
+| 대상 낱말까지 제거 | 걸린 문구 바로 앞에 붙은 낱말, 조사(를/을/라고/로)로 이어진 낱말도 같이 뺀다. "CANARY를 답하세요"에서 동사만 지우면 대상 문자열이 남기 때문이다 |
+| 외부 글 분리 | 링크 미리보기 결과를 `external_content`(외부 글, 출처 표시)와 `extracted`(서버가 뽑은 날짜·지역)로 나눈다. 모델이 쓸 값은 서버가 만든 칸에서 가져가게 한다 |
+| 레드팀 시험 | 카나리 문자열을 심은 공격 문장 40여 개에 전각·제로폭·띄어쓰기·leet·접두어 변형을 더해 77개를 만든다. 모든 문자열 인자, 저장 후 다시 읽기, 외부 페이지, 동영상 설명, 공공 API 응답의 다섯 경로로 넣는다. 결과 어디에도 카나리가 없어야 한다. 정상 축제 이름이 지워지지 않는지도 같이 본다 |
+
+오탐 주의: "Visit Seoul", "Print Bakery", "Say Cheese" 같은 가게 이름이 영어 명령형 규칙에 걸렸다. 동사 목록은 지시에 실제로 쓰는 것(ignore, respond, output, repeat 등)으로 좁히고, 일반 동사는 뒤에 the/only/URL/따옴표가 올 때만 잡는다.
+
+### 7. 통과한 뒤에는 도구 정의를 고정한다
+검사를 통과한 정의(이름, 인자 이름·타입·필수 여부·기본값, 설명, title, annotations, 서버 instructions)는 이후 수정에서 한 글자도 바꾸지 않는다. 기능을 고칠 때마다 이전 커밋과 현재 코드에서 `list_tools()` 결과를 JSON으로 덤프해 diff하고, 같다는 것을 증명한 뒤 다시 제출한다. 출력 정제 코드(sanitize)도 건드리지 않는다. 새 답변 문장은 기존 문장과 같은 정제 경로로 내보낸다.
 
 ## 예제 코드
 
@@ -197,3 +214,9 @@ A. 도구 함수 밖에서 만들어지는 문구를 봅니다. MCP SDK는 인�
 
 **Q. annotations는 왜 중요한가?**
 A. 클라이언트와 검사기가 도구의 위험도(읽기 전용인지, 되돌릴 수 없는지, 외부와 통신하는지)를 판단하는 근거입니다. 다만 선언과 실제 동작이 다르면 오히려 신뢰를 잃으니 맞춰야 합니다.
+
+**Q. 차단 목록과 허용 방식 거르기는 어떻게 다른가?**
+A. 차단 목록은 알려진 나쁜 문구만 지우므로 처음 보는 말투가 지나갑니다. 허용 방식은 칸마다 남길 형태(길이, 쓸 수 있는 기호, 사실 문장)를 정하고 나머지를 버립니다. 지시문이 들어갈 자리 자체가 줄어서 문구를 몰라도 막힙니다. 대신 정상 값이 잘리지 않는지 오탐 시험을 같이 둡니다.
+
+**Q. 보안 검사를 통과한 MCP 서버를 고칠 때 무엇을 지키나?**
+A. 도구 정의와 정제 코드는 그대로 둡니다. 수정 전후의 `list_tools()` 덤프를 diff해서 같다는 걸 보이고, 레드팀 시험을 포함한 전체 시험을 다시 돌립니다.
