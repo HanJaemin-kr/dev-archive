@@ -13,6 +13,6 @@ generated: true
 - [[06_infra/01_gateway/_index|gateway]] · 2개 노트
 - [[06_infra/02_CI-CD/_index|CI-CD]] · 2개 노트
 - [[06_infra/03_messaging/_index|messaging]] · 2개 노트
-- [[06_infra/04_iiot/_index|iiot]] · 3개 노트
+- [[06_infra/04_iiot/_index|iiot]] · 4개 노트
 
 <!-- AUTO:END -->
