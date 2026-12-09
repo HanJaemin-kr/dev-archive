@@ -13,6 +13,8 @@ generated: true
 
 | 노트 | 요약 |
 |------|------|
+| [[04_database/01_rdbms/db-migration-mysql-to-postgresql|MySQL → PostgreSQL 이전 — 차이점과 무중단 이전 방법]] | 복제본에서 시험 — 운영 DB 를 덤프해 시험 환경에서만 작업한다. |
+| [[04_database/01_rdbms/db-open-source-license|DB 오픈소스 라이선스 — MySQL·MariaDB·PostgreSQL 을 제품에 넣을 때]] | 실행·사용은 제한 없음(상업적 사용 포함). |
 | [[04_database/01_rdbms/index|인덱스 (Index)]] | 특정 컬럼 값으로 행을 빠르게 찾기 위한 자료구조. |
 | [[04_database/01_rdbms/metadata-lock|MySQL 메타데이터 락 (MDL)]] | MySQL 5.5+는 트랜잭션이 테이블에 접근하면 그 테이블의 메타데이터 락(MDL) 을 잡고 트랜잭션이 끝날 때까지 유지한다… |
 | [[04_database/01_rdbms/normalization|정규화 (Normalization)]] | 데이터 중복 제거 |

@@ -9,9 +9,9 @@
 | 01_cs | CS 기초 — OS·네트워크·디자인 패턴 | 15 | [[01_cs/_index|01_cs]] |
 | 02_language | 언어 심화 — JavaScript·TypeScript | 3 | [[02_language/_index|02_language]] |
 | 03_coding | 알고리즘 & 코딩테스트 | 74 | [[03_coding/_index|03_coding]] |
-| 04_database | DB — RDBMS·Redis·InfluxDB·Vector·NoSQL | 12 | [[04_database/_index|04_database]] |
+| 04_database | DB — RDBMS·Redis·InfluxDB·Vector·NoSQL | 14 | [[04_database/_index|04_database]] |
 | 05_web | 웹 — 브라우저·REST API·인증·성능 | 9 | [[05_web/_index|05_web]] |
-| 06_infra | 인프라 — 게이트웨이·CI/CD·메시징·IIoT | 9 | [[06_infra/_index|06_infra]] |
+| 06_infra | 인프라 — 게이트웨이·CI/CD·메시징·IIoT | 10 | [[06_infra/_index|06_infra]] |
 | 07_ai | AI/ML — 평가·머신러닝·딥러닝·강화학습·생성형 | 13 | [[07_ai/_index|07_ai]] |
 | 08_llm | LLM — 기초·프롬프트·RAG·파인튜닝·추론·에이전트·평가 | 24 | [[08_llm/_index|08_llm]] |
 | 09_pdm | 설비 예지보전 스터디 — 신호·아키텍처·이상감지·알림 | 17 | [[09_pdm/_index|09_pdm]] |

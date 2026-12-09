@@ -10,7 +10,7 @@ generated: true
 
 ## 하위 폴더
 
-- [[04_database/01_rdbms/_index|rdbms]] · 5개 노트
+- [[04_database/01_rdbms/_index|rdbms]] · 7개 노트
 - [[04_database/02_redis/_index|redis]] · 2개 노트
 - [[04_database/03_influxdb/_index|influxdb]] · 2개 노트
 - [[04_database/04_vector-db/_index|vector-db]] · 2개 노트
