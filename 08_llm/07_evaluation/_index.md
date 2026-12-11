@@ -13,6 +13,7 @@ generated: true
 
 | 노트 | 요약 |
 |------|------|
+| [[08_llm/07_evaluation/agent-eval-routing-scoring-scope-relative-dates|평가 점수로 모델을 배정할 때 — 채점 범위 맹점·상대 날짜·군더더기 동작]] | 스터디 목적으로 정리. 할 일 관리 비서에서 "요청 종류별 평가 점수가 기준 이상이면 로컬 모델, 아니면 클라우드 모델"로 자… |
 | [[08_llm/07_evaluation/llm-judge-position-bias-both-orders|LLM 심사자는 먼저 나온 답을 편애한다 — 양방향 심사와 골든 스냅샷]] | 스터디 목적으로 정리. LLM으로 두 답을 비교 심사할 때의 위치 편향, 그리고 LLM 파이프라인을 안전하게 구조 정리하는 방… |
 | [[08_llm/07_evaluation/llm_evaluation|LLM 평가 방법 (LLM Evaluation)]] | LLM 평가 방법 분류 |
 | [[08_llm/07_evaluation/self-grading-circularity-blind-judge|고친 점검기로 효과를 채점하면 안 되는 이유 — 블라인드 A/B 심사]] | 스터디 목적으로 정리. 규칙 기반 가드레일로 LLM 출력을 고친 뒤, 개선 효과를 정직하게 재는 방법. |
